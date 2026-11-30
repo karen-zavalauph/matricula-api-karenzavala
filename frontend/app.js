@@ -389,6 +389,19 @@ function mostrarDashboard() {
   mostrarVistaModulo("inicio");
   aplicarPermisosInterfaz();
 
+
+
+  const esEstudiante = usuarioActual.rol === "ESTUDIANTE";
+
+[
+  document.getElementById("tarjeta-grafico-matriculas"),
+  document.getElementById("tarjeta-grafico-carreras"),
+].forEach((tarjeta) => {
+  if (tarjeta) {
+    tarjeta.classList.toggle("oculto", esEstudiante);
+  }
+});
+
   const recursosEstudiante = document.getElementById("recursos-estudiante");
 recursosEstudiante?.classList.toggle(
   "oculto",
@@ -2093,7 +2106,7 @@ async function mostrarReporte(url) {
       throw new Error(datos?.detail ?? "No se pudo obtener el reporte.");
     }
 
-    resultadoReporte.textContent = JSON.stringify(datos, null, 2);
+    renderizarReporte(datos);
   } catch (error) {
     resultadoReporte.textContent = "";
     mensajeReportes.textContent = error.message;
@@ -2155,6 +2168,114 @@ document
     mostrarReporte(`/reportes/reporte-periodo/${id}`);
   });
 
+  function etiquetaReporte(clave) {
+  const etiquetas = {
+    estudiante_cuenta: "Cuenta",
+    estudiante_nombre: "Estudiante",
+    asignatura_codigo: "Código de asignatura",
+    asignatura_nombre: "Asignatura",
+    seccion_codigo: "Sección",
+    periodo_nombre: "Período",
+    fecha_matricula: "Fecha de matrícula",
+    nota_final: "Nota final",
+    estado: "Estado",
+    docente_nombre: "Docente",
+  };
+
+  return etiquetas[clave] ??
+    clave.replaceAll("_", " ").replace(/^\w/, (letra) => letra.toUpperCase());
+}
+
+function valorReporte(valor) {
+  if (valor === null || valor === undefined || valor === "") return "—";
+  if (typeof valor === "boolean") return valor ? "Sí" : "No";
+
+  if (Array.isArray(valor)) {
+    return valor.map(valorReporte).join(", ") || "—";
+  }
+
+  if (typeof valor === "object") {
+    return Object.entries(valor)
+      .map(([clave, contenido]) =>
+        `${etiquetaReporte(clave)}: ${valorReporte(contenido)}`
+      )
+      .join(" · ");
+  }
+
+  return String(valor);
+}
+
+function renderizarReporte(datos) {
+  resultadoReporte.replaceChildren();
+
+  if (Array.isArray(datos)) {
+    if (datos.length === 0) {
+      resultadoReporte.textContent = "No hay datos para mostrar.";
+      return;
+    }
+
+    const columnas = [
+      ...new Set(datos.flatMap((fila) => Object.keys(fila))),
+    ];
+
+    const tabla = document.createElement("table");
+    tabla.className = "tabla-reporte";
+
+    const encabezado = document.createElement("thead");
+    const filaEncabezado = document.createElement("tr");
+
+    columnas.forEach((columna) => {
+      const th = document.createElement("th");
+      th.textContent = etiquetaReporte(columna);
+      filaEncabezado.appendChild(th);
+    });
+
+    encabezado.appendChild(filaEncabezado);
+    tabla.appendChild(encabezado);
+
+    const cuerpo = document.createElement("tbody");
+
+    datos.forEach((fila) => {
+      const tr = document.createElement("tr");
+
+      columnas.forEach((columna) => {
+        const td = document.createElement("td");
+        td.textContent = valorReporte(fila[columna]);
+        tr.appendChild(td);
+      });
+
+      cuerpo.appendChild(tr);
+    });
+
+    tabla.appendChild(cuerpo);
+    resultadoReporte.appendChild(tabla);
+    return;
+  }
+
+  if (datos && typeof datos === "object") {
+    const resumen = document.createElement("div");
+    resumen.className = "resumen-reporte";
+
+    Object.entries(datos).forEach(([clave, valor]) => {
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "dato-reporte";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = etiquetaReporte(clave);
+
+      const contenido = document.createElement("p");
+      contenido.textContent = valorReporte(valor);
+
+      tarjeta.append(titulo, contenido);
+      resumen.appendChild(tarjeta);
+    });
+
+    resultadoReporte.appendChild(resumen);
+    return;
+  }
+
+  resultadoReporte.textContent = valorReporte(datos);
+}
 
 
 
@@ -2487,30 +2608,28 @@ async function cargarDocentesParaUsuario() {
 
 
 campoUsuarioRol.addEventListener("change", async () => {
-  const esEstudiante = usuario.rol === "ESTUDIANTE";
-const esDocente = usuario.rol === "DOCENTE";
+  const rolSeleccionado = campoUsuarioRol.value;
+  const esEstudiante = rolSeleccionado === "ESTUDIANTE";
+  const esDocente = rolSeleccionado === "DOCENTE";
 
-contenedorEstudiante.classList.toggle("oculto", !esEstudiante);
-contenedorDocente.classList.toggle("oculto", !esDocente);
+  contenedorEstudiante.classList.toggle("oculto", !esEstudiante);
+  contenedorDocente.classList.toggle("oculto", !esDocente);
 
-campoUsuarioEstudiante.required = esEstudiante;
-campoUsuarioDocente.required = esDocente;
+  campoUsuarioEstudiante.required = esEstudiante;
+  campoUsuarioDocente.required = esDocente;
 
-if (esEstudiante) {
-  await cargarEstudiantesParaUsuario();
-  campoUsuarioEstudiante.value = String(usuario.estudiante_id ?? "");
-} else {
-  campoUsuarioEstudiante.value = "";
-}
+  if (esEstudiante) {
+    await cargarEstudiantesParaUsuario();
+  } else {
+    campoUsuarioEstudiante.value = "";
+  }
 
-if (esDocente) {
-  await cargarDocentesParaUsuario();
-  campoUsuarioDocente.value = String(usuario.docente_id ?? "");
-} else {
-  campoUsuarioDocente.value = "";
-}
+  if (esDocente) {
+    await cargarDocentesParaUsuario();
+  } else {
+    campoUsuarioDocente.value = "";
+  }
 });
-
 
 
 
@@ -2559,11 +2678,26 @@ formularioUsuario.addEventListener("submit", async (evento) => {
 
     const resultado = await respuesta.json().catch(() => null);
 
-    if (!respuesta.ok) {
-      throw new Error(
-        resultado?.detail ?? "No se pudo guardar el usuario."
-      );
-    }
+    
+   if (!respuesta.ok) {
+  const detalle = resultado?.detail;
+
+  const mensajeError = Array.isArray(detalle)
+    ? detalle
+        .map((error) => {
+          const campo = Array.isArray(error.loc)
+            ? error.loc.slice(1).join(".")
+            : "";
+
+          return `${campo ? `${campo}: ` : ""}${error.msg ?? "Dato inválido"}`;
+        })
+        .join(" | ")
+    : typeof detalle === "string"
+      ? detalle
+      : "No se pudo guardar el usuario.";
+
+  throw new Error(mensajeError);
+}
 
     formularioUsuario.reset();
     usuarioEnEdicionId = null;

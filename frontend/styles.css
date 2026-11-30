@@ -1338,3 +1338,69 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+
+
+/*estilo de reportes*/
+.resultado-reporte {
+  width: 100%;
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.tabla-reporte {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+}
+
+.tabla-reporte th,
+.tabla-reporte td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+}
+
+.tabla-reporte th {
+  background: var(--acento);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabla-reporte tbody tr:nth-child(even) {
+  background: var(--pagina);
+}
+
+.tabla-reporte tbody tr:hover {
+  background: var(--acento-suave);
+}
+
+.resumen-reporte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.dato-reporte {
+  padding: 16px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+}
+
+.dato-reporte h3 {
+  margin: 0 0 8px;
+  color: var(--tinta-secundaria);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.dato-reporte p {
+  margin: 0;
+  color: var(--tinta-primaria);
+  overflow-wrap: anywhere;
+}
