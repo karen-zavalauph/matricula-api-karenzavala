@@ -1861,7 +1861,7 @@ formularioMatricula.addEventListener("submit", (evento) => {
 async function cargarCalificaciones() {
   try {
     const [respuestaMatriculas, respuestaCalificaciones] = await Promise.all([
-      fetch(`${URL_BASE_API}/matriculas`),
+      fetch(`${URL_BASE_API}/calificaciones/matriculas-disponibles`),
       fetch(`${URL_BASE_API}/calificaciones`),
     ]);
 
@@ -2678,7 +2678,7 @@ formularioUsuario.addEventListener("submit", async (evento) => {
 
     const resultado = await respuesta.json().catch(() => null);
 
-    
+
    if (!respuesta.ok) {
   const detalle = resultado?.detail;
 
