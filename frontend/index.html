@@ -113,6 +113,48 @@
 
         <!-- las tarjetas (stat tiles) se generan por JavaScript --></section>
 
+        <section id="tarjeta-grafico-matriculas" class="tarjeta tarjeta-grafico">
+  <h2>Matrículas por estado</h2>
+
+  <div class="grafico-pastel-contenedor">
+    <div
+      id="grafico-matriculas-estado"
+      class="grafico-pastel"
+      role="img"
+      aria-label="Gráfico de matrículas agrupadas por estado"
+    ></div>
+
+    <div
+      id="leyenda-matriculas-estado"
+      class="leyenda-grafico"
+    ></div>
+  </div>
+
+  <p
+    id="mensaje-grafico-matriculas"
+    class="mensaje-error"
+    aria-live="polite"
+  ></p>
+</section>
+
+
+<section id="tarjeta-grafico-carreras" class="tarjeta tarjeta-grafico">
+  <h2>Matrículas activas por carrera</h2>
+
+  <div
+    id="grafico-matriculas-carrera"
+    class="grafico-barras"
+    role="img"
+    aria-label="Gráfico de matrículas activas agrupadas por carrera"
+  ></div>
+
+  <p
+    id="mensaje-grafico-carreras"
+    class="mensaje-error"
+    aria-live="polite"
+  ></p>
+</section>
+
 
 
         <section id="recursos-estudiante" class="tarjeta oculto">

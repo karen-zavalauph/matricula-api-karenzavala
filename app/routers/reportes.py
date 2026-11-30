@@ -71,10 +71,14 @@ def obtener_dashboard():
     with conexion_lectura() as conexion:
         periodo = conexion.execute(
             """
-            SELECT id, anio, numero FROM periodos
-            WHERE activo = 1 ORDER BY anio DESC, numero DESC LIMIT 1
+            SELECT id, anio, numero
+            FROM periodos
+            WHERE activo = 1
+            ORDER BY anio DESC, numero DESC
+            LIMIT 1
             """
         ).fetchone()
+
         resumen = {
             "estudiantes_activos": conexion.execute(
                 "SELECT COUNT(*) FROM estudiantes WHERE estado = 'ACTIVO'"
@@ -93,24 +97,70 @@ def obtener_dashboard():
             ),
             "secciones_abiertas": 0,
             "matriculas_activas": 0,
+            "matriculas_por_estado": [],
+            "matriculas_por_carrera": [],
         }
+
         if periodo:
             resumen["secciones_abiertas"] = conexion.execute(
                 """
-                SELECT COUNT(*) FROM secciones
+                SELECT COUNT(*)
+                FROM secciones
                 WHERE periodo_id = ? AND estado = 'ABIERTA'
                 """,
                 (periodo["id"],),
             ).fetchone()[0]
+
             resumen["matriculas_activas"] = conexion.execute(
                 """
                 SELECT COUNT(*)
                 FROM matriculas m
                 JOIN secciones s ON s.id = m.seccion_id
-                WHERE s.periodo_id = ? AND m.estado = 'MATRICULADA'
+                WHERE s.periodo_id = ?
+                  AND m.estado = 'MATRICULADA'
                 """,
                 (periodo["id"],),
             ).fetchone()[0]
+
+            filas_estados = conexion.execute(
+                """
+                SELECT m.estado, COUNT(*) AS total
+                FROM matriculas m
+                JOIN secciones s ON s.id = m.seccion_id
+                WHERE s.periodo_id = ?
+                GROUP BY m.estado
+                ORDER BY m.estado
+                """,
+                (periodo["id"],),
+            ).fetchall()
+
+            resumen["matriculas_por_estado"] = [
+                {"estado": fila["estado"], "total": fila["total"]}
+                for fila in filas_estados
+            ]
+
+            filas_carreras = conexion.execute(
+                """
+                SELECT
+                    c.codigo AS carrera,
+                    COUNT(*) AS total
+                FROM matriculas m
+                JOIN secciones s ON s.id = m.seccion_id
+                JOIN asignaturas a ON a.id = s.asignatura_id
+                JOIN carreras c ON c.id = a.carrera_id
+                WHERE s.periodo_id = ?
+                  AND m.estado = 'MATRICULADA'
+                GROUP BY c.id, c.codigo
+                ORDER BY total DESC, c.codigo
+                """,
+                (periodo["id"],),
+            ).fetchall()
+
+            resumen["matriculas_por_carrera"] = [
+                {"carrera": fila["carrera"], "total": fila["total"]}
+                for fila in filas_carreras
+            ]
+
     return resumen
 
 

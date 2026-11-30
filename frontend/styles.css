@@ -1234,3 +1234,107 @@ body {
 #vista-dashboard .menu-lateral::-webkit-scrollbar {
   display: none;              /* Chrome, Edge y Safari */
 }
+
+
+
+
+
+/*gráficos en inicio*/
+.tarjeta-grafico {
+  margin-top: 20px;
+}
+
+.grafico-pastel-contenedor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding: 20px 0;
+}
+
+.grafico-pastel {
+  width: 220px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e5e7eb;
+  flex: 0 0 auto;
+}
+
+.leyenda-grafico {
+  display: grid;
+  gap: 12px;
+}
+
+.elemento-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-leyenda {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 600px) {
+  .grafico-pastel {
+    width: 180px;
+  }
+
+  .leyenda-grafico {
+    width: 100%;
+  }
+}
+
+
+.grafico-barras {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.fila-barra-carrera {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(80px, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+}
+
+.etiqueta-barra-carrera {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.pista-barra-carrera {
+  height: 18px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+
+.relleno-barra-carrera {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--acento);
+  transition: width 0.5s ease;
+}
+
+.valor-barra-carrera {
+  text-align: right;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .fila-barra-carrera {
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 6px 10px;
+  }
+
+  .etiqueta-barra-carrera {
+    grid-column: 1 / -1;
+  }
+}

@@ -457,6 +457,8 @@ async function cargarDashboard() {
     const respuesta = await fetch(`${URL_BASE_API}/reportes/dashboard`);
     if (!respuesta.ok) throw new Error("dashboard no disponible");
     const resumen = await respuesta.json();
+    renderizarGraficoMatriculas(resumen.matriculas_por_estado ?? []);
+    renderizarGraficoCarreras(resumen.matriculas_por_carrera ?? []);
 
     TARJETAS_KPI.forEach(({ clave }) => {
       const nodo = filaTarjetas.querySelector(`[data-kpi="${clave}"]`);
@@ -469,6 +471,119 @@ async function cargarDashboard() {
   } catch (error) {
     textoPeriodo.textContent = "No se pudieron cargar los indicadores.";
   }
+}
+
+
+function renderizarGraficoMatriculas(datos) {
+  const grafico = document.getElementById("grafico-matriculas-estado");
+  const leyenda = document.getElementById("leyenda-matriculas-estado");
+  const mensaje = document.getElementById("mensaje-grafico-matriculas");
+
+  if (!grafico || !leyenda) return;
+
+  leyenda.replaceChildren();
+
+  const filas = datos.filter((fila) => Number(fila.total) > 0);
+  const total = filas.reduce((suma, fila) => suma + Number(fila.total), 0);
+
+  if (total === 0) {
+    grafico.style.background = "#e5e7eb";
+    grafico.title = "Sin matrículas para mostrar";
+    if (mensaje) mensaje.textContent = "No hay matrículas en el período activo.";
+    return;
+  }
+
+  if (mensaje) mensaje.textContent = "";
+
+  const colores = [
+    "#2563eb",
+    "#f59e0b",
+    "#10b981",
+    "#ef4444",
+    "#8b5cf6",
+    "#06b6d4",
+    "#f97316",
+  ];
+
+  let acumulado = 0;
+
+  const segmentos = filas.map((fila, indice) => {
+    const valor = Number(fila.total);
+    const inicio = (acumulado / total) * 100;
+    acumulado += valor;
+    const fin = (acumulado / total) * 100;
+    const color = colores[indice % colores.length];
+
+    const elemento = document.createElement("div");
+    elemento.className = "elemento-leyenda";
+
+    const muestraColor = document.createElement("span");
+    muestraColor.className = "color-leyenda";
+    muestraColor.style.backgroundColor = color;
+
+    const texto = document.createElement("span");
+    const porcentaje = ((valor / total) * 100).toFixed(1);
+    texto.textContent = `${fila.estado}: ${valor} (${porcentaje}%)`;
+
+    elemento.title = `${fila.estado}: ${valor} matrículas`;
+    elemento.append(muestraColor, texto);
+    leyenda.appendChild(elemento);
+
+    return `${color} ${inicio}% ${fin}%`;
+  });
+
+  grafico.style.background = `conic-gradient(${segmentos.join(", ")})`;
+  grafico.title = `Total de matrículas: ${total}. Pasa el cursor para ver el detalle en la leyenda.`;
+}
+
+
+function renderizarGraficoCarreras(datos) {
+  const contenedor = document.getElementById("grafico-matriculas-carrera");
+  const mensaje = document.getElementById("mensaje-grafico-carreras");
+
+  if (!contenedor) return;
+
+  contenedor.replaceChildren();
+
+  const carreras = datos.filter((fila) => Number(fila.total) > 0);
+
+  if (carreras.length === 0) {
+    if (mensaje) {
+      mensaje.textContent = "No hay matrículas activas por carrera para mostrar.";
+    }
+    return;
+  }
+
+  if (mensaje) mensaje.textContent = "";
+
+  const maximo = Math.max(...carreras.map((fila) => Number(fila.total)));
+
+  carreras.forEach((fila) => {
+    const total = Number(fila.total);
+
+    const filaGrafico = document.createElement("div");
+    filaGrafico.className = "fila-barra-carrera";
+
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta-barra-carrera";
+    etiqueta.textContent = fila.carrera;
+
+    const pista = document.createElement("div");
+    pista.className = "pista-barra-carrera";
+
+    const relleno = document.createElement("div");
+    relleno.className = "relleno-barra-carrera";
+    relleno.style.width = `${(total / maximo) * 100}%`;
+    relleno.title = `${fila.carrera}: ${total} matrículas`;
+
+    const valor = document.createElement("span");
+    valor.className = "valor-barra-carrera";
+    valor.textContent = total;
+
+    pista.appendChild(relleno);
+    filaGrafico.append(etiqueta, pista, valor);
+    contenedor.appendChild(filaGrafico);
+  });
 }
 
 // ------------------------- Carreras (para el <select>) -------------------------
