@@ -53,7 +53,7 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #364da0;
+  background: #081955;
   color: var(--tinta-primaria);
 }
 
@@ -83,7 +83,7 @@ h2 { margin: 0; font-size: 18px; font-weight: 700; }
 .tarjeta-login {
   width: 100%;
   max-width: 380px;
-  background: #006ba1;
+  background: #042387;
   border: 1px solid var(--borde);
   border-radius: 14px;
   padding: 32px;
@@ -1056,7 +1056,7 @@ body {
   grid-template-columns: 1fr 1fr;
   align-items: center;
 
-  background-color: #408ddb;
+  background-color: #0e4e8f;
   background-image:
     linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)),
     url("/fondo-login.jpg");
@@ -1200,4 +1200,37 @@ body {
     width: 100%;
     justify-content: flex-end;
   }
+}
+
+
+
+/*mantener estática la barra superior al hacer scroll*/
+#vista-dashboard .barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+#vista-dashboard .layout-dashboard {
+  align-items: start;
+  overflow: visible;
+}
+
+#vista-dashboard .menu-lateral {
+  position: sticky;
+  top: 88px;
+  height: calc(100vh - 88px);
+  align-self: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+
+#vista-dashboard .menu-lateral {
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* Internet Explorer */
+}
+
+#vista-dashboard .menu-lateral::-webkit-scrollbar {
+  display: none;              /* Chrome, Edge y Safari */
 }

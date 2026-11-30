@@ -252,6 +252,13 @@ function mostrarVistaModulo(destino) {
   });
 
   vistaSeleccionada.classList.remove("oculto");
+  // Al cambiar de módulo, volver al inicio de la ventana.
+window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+
+const contenido = document.querySelector(".contenido");
+if (contenido) {
+  contenido.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+}
 
   document.querySelectorAll(".menu-lateral [data-destino]").forEach((boton) => {
     boton.classList.toggle("activo", boton.dataset.destino === destino);
