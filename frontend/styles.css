@@ -83,7 +83,7 @@ h2 { margin: 0; font-size: 18px; font-weight: 700; }
 .tarjeta-login {
   width: 100%;
   max-width: 380px;
-  background: #4486dc;
+  background: #006ba1;
   border: 1px solid var(--borde);
   border-radius: 14px;
   padding: 32px;
@@ -167,7 +167,7 @@ h2 { margin: 0; font-size: 18px; font-weight: 700; }
   justify-content: space-between;
   gap: 16px;
   padding: 20px 32px;
-  background: #f1c871;
+  background: #fab219;
   border-bottom: 1px solid var(--linea);
   flex-wrap: wrap;
 }
@@ -180,9 +180,9 @@ h2 { margin: 0; font-size: 18px; font-weight: 700; }
 
 .chip-usuario {
   font-size: 13px;
-  color: var(--tinta-secundaria);
+  color: #e6f6e6;
   background: var(--pagina);
-  background-color: #eae4a2;
+  background-color: #2e44a6;
   border: 1px solid var(--borde);
   border-radius: 999px;
   padding: 6px 14px;
@@ -233,26 +233,26 @@ h2 { margin: 0; font-size: 18px; font-weight: 700; }
 
 .tarjeta-kpi {
   background: var(--superficie);
-  background-color: #eae4a2;
+  background-color: #fddc93;
   border: 1px solid var(--borde);
-  border-radius: 25px;
-  padding: 50px 50px;
+  border-radius: 20px;
+  padding: 20px 20px;
   text-align: left;
   min-width: 0;
   color: #2a78d6;
 }
 
 .tarjeta-kpi .valor {
-  font-size: 40px;
-  font-weight: 1000;
+  font-size: 30px;
+  font-weight: 500;
   line-height: 1.1;
   font-variant-numeric: proportional-nums;
 
 }
 
 .tarjeta-kpi .etiqueta-kpi {
-  margin-top: 15px;
-  font-size: 30px;
+  margin-top: 10px;
+  font-size: 20px;
   color: var(--tinta-secundaria);
   line-height: 1.3;
 }
@@ -355,6 +355,9 @@ tbody tr:hover td { background: var(--pagina); }
   padding: 24px 0 4px;
   font-size: 13px;
 }
+
+
+
 
 /* ------------------- Formulario de estudiante ------------------- */
 
@@ -974,7 +977,7 @@ body {
 }
 
 .tarjeta-kpi .etiqueta-kpi {
-  font-size: clamp(16px, 2.5vw, 30px);
+  font-size: clamp(10px, 2.5vw, 30px);
 }
 
 /* Mantiene estable el espacio de las tablas cuando cambia la cantidad de filas */
@@ -1053,7 +1056,7 @@ body {
   grid-template-columns: 1fr 1fr;
   align-items: center;
 
-  background-color: #7bbdff;
+  background-color: #408ddb;
   background-image:
     linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)),
     url("/fondo-login.jpg");
@@ -1067,7 +1070,7 @@ body {
   grid-column: 2;
   justify-self: center;
   width: min(100%, 440px);
-  background: rgba(109, 123, 255, 0.96);
+  background: #FCC35B;
   backdrop-filter: blur(5px);
 }
 
@@ -1146,5 +1149,55 @@ body {
 @media (max-width: 640px) {
   .recursos-estudiante-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+
+
+
+
+#vista-dashboard .barra-superior {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+#vista-dashboard .logo-sistema {
+  width: 120px;
+  height: 60px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+#vista-dashboard #titulo-bienvenida {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+}
+
+#vista-dashboard .barra-superior .etiqueta {
+  margin: 0 0 4px;
+}
+
+#vista-dashboard .acciones-barra {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  #vista-dashboard .barra-superior {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+
+  #vista-dashboard .acciones-barra {
+    width: 100%;
+    justify-content: flex-end;
   }
 }
